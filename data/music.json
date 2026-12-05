@@ -2,6 +2,37 @@
   "heading": "Música",
   "subtitle": "Toda nuestra historia",
   "categories": ["rock"],
+  "featuredAlbum": {
+    "title": "Muerto En Vida",
+    "spotifyEmbed": "https://open.spotify.com/embed/album/0QjalbepXSEao5gEFHG5sk?utm_source=generator&theme=0",
+    "platforms": [
+      {
+        "name": "Spotify",
+        "url": "https://open.spotify.com/album/0QjalbepXSEao5gEFHG5sk",
+        "icon": "assets/ico/platforms/spotify.svg"
+      },
+      {
+        "name": "YouTube Music",
+        "url": "https://music.youtube.com/playlist?list=OLAK5uy_lRpyjE82P92Szv5i3Nsqm9yv2ZP6aUJrM",
+        "icon": "assets/ico/platforms/youtube-music.svg"
+      },
+      {
+        "name": "Deezer",
+        "url": "https://www.deezer.com/album/14111156/tracks",
+        "icon": "assets/ico/platforms/deezer.svg"
+      },
+      {
+        "name": "Apple Music",
+        "url": "https://music.apple.com/gb/album/muerto-en-vida/1155552451",
+        "icon": "assets/ico/platforms/apple-music.svg"
+      },
+      {
+        "name": "SoundCloud",
+        "url": "https://soundcloud.com/user-337837634/tracks",
+        "icon": "assets/ico/platforms/soundcloud.svg"
+      }
+    ]
+  },
   "songs": [
     {
       "id": "s1",
@@ -13,7 +44,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 1,
       "src": "music/muerto en vida/igual que los demas.mp3",
-      "isrc": "GB-SMU-30-13173"
+      "isrc": "GB-SMU-30-13173",
+      "smartLink": "https://push.fm/fl/w3w5sp45"
     },
     {
       "id": "s2",
@@ -25,7 +57,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 2,
       "src": "music/muerto en vida/paso el tiempo.mp3",
-      "isrc": "GB-SMU-30-13177"
+      "isrc": "GB-SMU-30-13177",
+      "smartLink": "https://push.fm/fl/wrckdupa"
     },
     {
       "id": "s3",
@@ -37,7 +70,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 3,
       "src": "music/muerto en vida/uno mas.mp3",
-      "isrc": "GB-SMU-30-13189"
+      "isrc": "GB-SMU-30-13189",
+      "smartLink": "https://push.fm/fl/54oryewh"
     },
     {
       "id": "s4",
@@ -49,7 +83,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 4,
       "src": "music/muerto en vida/de vez en cuando.mp3",
-      "isrc": "GB-SMU-30-13181"
+      "isrc": "GB-SMU-30-13181",
+      "smartLink": "https://push.fm/fl/tlo2xbmx"
     },
     {
       "id": "s5",
@@ -61,7 +96,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 5,
       "src": "music/muerto en vida/caida tras caida.mp3",
-      "isrc": "GB-SMU-30-13185"
+      "isrc": "GB-SMU-30-13185",
+      "smartLink": "https://push.fm/fl/lriogolb"
     },
     {
       "id": "s6",
@@ -73,7 +109,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 6,
       "src": "music/muerto en vida/el mismo aire.mp3",
-      "isrc": "GB-SMU-30-13191"
+      "isrc": "GB-SMU-30-13191",
+      "smartLink": "https://push.fm/fl/lriogolb"
     },
     {
       "id": "s7",
@@ -85,7 +122,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 7,
       "src": "music/muerto en vida/frenesi.mp3",
-      "isrc": "GB-SMU-30-13175"
+      "isrc": "GB-SMU-30-13175",
+      "smartLink": "https://push.fm/fl/qbh5quce"
     },
     {
       "id": "s8",
@@ -97,7 +135,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 8,
       "src": "music/muerto en vida/ironia.mp3",
-      "isrc": "GB-SMU-30-13187"
+      "isrc": "GB-SMU-30-13187",
+      "smartLink": "https://push.fm/fl/yz0fbixb"
     },
     {
       "id": "s9",
@@ -109,7 +148,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 9,
       "src": "music/muerto en vida/lugar para dos.mp3",
-      "isrc": "GB-SMU-30-13183"
+      "isrc": "GB-SMU-30-13183",
+      "smartLink": "https://push.fm/fl/p0hvqfpr"
     },
     {
       "id": "s10",
@@ -121,7 +161,8 @@
       "image": "assets/muerto en vida.webp",
       "order": 10,
       "src": "music/muerto en vida/mendigo.mp3",
-      "isrc": "GB-SMU-30-13179"
+      "isrc": "GB-SMU-30-13179",
+      "smartLink": "https://push.fm/fl/rfwe72md"
     },
     {
       "id": "s11",
@@ -133,7 +174,10 @@
       "image": "assets/logo-dark.webp",
       "order": 11,
       "src": "music/single/donde nunca.mp3",
-      "isrc": ""
+      "isrc": "",
+      "smartLink": "",
+      "youtubeMusicLink": "https://music.youtube.com/watch?v=5VBPlwAP014",
+      "youtubeEmbed": "https://www.youtube-nocookie.com/embed/5VBPlwAP014"
     },
     {
       "id": "s12",
@@ -145,7 +189,10 @@
       "image": "assets/logo-dark.webp",
       "order": 12,
       "src": "music/single/entre vacios.mp3",
-      "isrc": ""
+      "isrc": "",
+      "smartLink": "",
+      "youtubeMusicLink": "https://music.youtube.com/watch?v=eFvaKwHb8lo",
+      "youtubeEmbed": "https://www.youtube-nocookie.com/embed/eFvaKwHb8lo"
     }
   ]
 }

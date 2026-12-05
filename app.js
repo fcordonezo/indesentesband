@@ -67,7 +67,6 @@ async function initApp() {
       fetch("data/contact.json").then((res) => res.json()),
     ]);
     state.data = { site, home, music, lyrics, events, about, contact };
-    bindAudioEvents();
     startEventClock();
 
     const requestedSection = getSectionFromHash() || (isEPKPath() ? "epk" : null);
@@ -308,26 +307,9 @@ function renderHome() {
 function renderMusic() {
   preserveMusicViewState();
   const music = state.data.music;
+  const featuredAlbum = music.featuredAlbum;
   const songs = getVisibleSongs();
-  const currentSong = getCurrentTrack() || songs[0] || music.songs[0];
-
-  if (currentSong) {
-    state.music.currentTrackId = currentSong.id;
-    if (state.music.lyricsTrackId !== currentSong.id) {
-      state.music.lyricsTrackId = currentSong.id;
-      state.music.lyricsVisible = true;
-      state.music.lyricsRenderKey = null;
-      state.music.lyricsCurrentKey = null;
-      state.music.lyricsFullActiveKey = null;
-      window.clearTimeout(state.music.lyricsTransitionTimer);
-      state.music.lyricsTransitionTimer = null;
-    }
-  }
-
-  const songLyrics = getLyricsForTrack(currentSong.id);
-  const hasLyrics = songLyrics.length > 0;
-  const albumGroups = groupSongsByAlbum(songs);
-  const selectedAlbumLabel = state.music.album === "all" ? "Todos los álbumes" : state.music.album;
+  const singles = music.songs.filter((song) => song.youtubeMusicLink);
 
   document.getElementById("page-content").innerHTML = `
     <section class="page-section">
@@ -338,184 +320,168 @@ function renderMusic() {
 
       <div class="music-layout">
         <div class="player-panel">
-          <div class="now-playing">
-            <div
-              class="album-art"
-              style="background-image: url('${currentSong.image || 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80'}')"
-            ></div>
-            <div class="track-meta">
-              <p class="eyebrow">${currentSong.category}</p>
-              <h3>${currentSong.title}</h3>
-              <p>${currentSong.artist} • ${currentSong.album}</p>
-            </div>
+          <div class="streaming-player">
+            <iframe
+              src="${featuredAlbum.spotifyEmbed}"
+              title="Álbum ${featuredAlbum.title} completo en Spotify"
+              loading="lazy"
+              width="100%"
+              height="450"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            ></iframe>
           </div>
 
-          <div class="player-controls">
-            <div class="control-row">
-              <button class="control-button" type="button" data-action="prev" aria-label="Anterior"><img src="assets/ico/backward.svg" alt="" /></button>
-              <button class="control-button primary" type="button" data-action="toggle" aria-label="Reproducir/pausar"><img src="assets/ico/${state.music.isPlaying ? "pause.svg" : "play.svg"}" alt="" /></button>
-              <button class="control-button" type="button" data-action="next" aria-label="Siguiente"><img src="assets/ico/forward.svg" alt="" /></button>
-            </div>
-
-            <div class="player-tools">
-              <div class="volume-control">
-                <button id="volume-mute" class="volume-button" type="button" aria-label="${state.music.isMuted ? "Activar sonido" : "Silenciar"}" title="${state.music.isMuted ? "Activar sonido" : "Silenciar"}">
-                  <img src="assets/ico/${state.music.isMuted ? "mute.svg" : "unmute.svg"}" alt="" />
-                </button>
-                <input id="volume-range" type="range" min="0" max="100" step="1" value="${Math.round(state.music.volume * 100)}" aria-label="Volumen" />
-              </div>
-
-              <div class="playback-toggle-group">
-                <button class="control-button ${state.music.repeat ? "active" : ""}" type="button" data-action="repeat" aria-label="Repetir canción"><img src="assets/ico/repeat.svg" alt="" /></button>
-                <button class="control-button ${state.music.shuffle ? "active" : ""}" type="button" data-action="shuffle" aria-label="Reproducción aleatoria"><img src="assets/ico/shuffle.svg" alt="" /></button>
-              </div>
-            </div>
-
-            <div class="progress-wrap">
-              <div class="progress-meta">
-                <span id="current-time">0:00</span>
-                <span id="total-time">0:00</span>
-              </div>
-              <input id="timeline" class="progress-bar" type="range" min="0" max="100" value="0" />
-            </div>
-          </div>
-
-          <div class="lyrics-tools">
-            ${hasLyrics
-      ? `
-            <div class="lyrics-mode-toggle" role="group" aria-label="Modo de visualización de letras">
-              <button
-                class="lyrics-mode-button ${state.music.lyricsMode === "roller" ? "active" : ""}"
-                type="button"
-                data-lyrics-mode="roller"
-                aria-pressed="${state.music.lyricsMode === "roller"}"
-              >Carrete</button>
-              <button
-                class="lyrics-mode-button ${state.music.lyricsMode === "full" ? "active" : ""}"
-                type="button"
-                data-lyrics-mode="full"
-                aria-pressed="${state.music.lyricsMode === "full"}"
-              >Completa</button>
-            </div>
-          `
-      : ""}
-            <button
-              id="lyrics-toggle"
-              class="lyrics-toggle"
-              type="button"
-              aria-pressed="${hasLyrics && state.music.lyricsVisible}"
-              ${hasLyrics ? "" : "disabled"}
-            >${hasLyrics ? (state.music.lyricsVisible ? "Ocultar letra" : "Mostrar letra") : "Letras no disponibles"}</button>
-          </div>
-          <div
-            id="lyrics-panel"
-            class="lyrics-panel"
-            aria-label="Letras sincronizadas"
-            ${hasLyrics && state.music.lyricsVisible ? "" : "hidden"}
-          >
-            ${hasLyrics
-      ? `
-        <div class="lyrics-roll-view" ${state.music.lyricsMode === "full" ? "hidden" : ""}>
-          <div class="lyrics-roll-window">
-            <div class="lyrics-roll-slot" data-lyrics-slot="previous"></div>
-            <div class="lyrics-roll-slot" data-lyrics-slot="current" aria-live="polite" aria-atomic="true"></div>
-            <div class="lyrics-roll-slot" data-lyrics-slot="next"></div>
-          </div>
-          <div class="lyrics-backing-lines" data-lyrics-slot="backing"></div>
-        </div>
-        <div class="full-lyrics-list" aria-label="Letra completa" ${state.music.lyricsMode === "full" ? "" : "hidden"}>
-          ${renderFullLyrics(songLyrics)}
-        </div>
-      `
-      : '<p class="lyrics-unavailable">Aún no hay letras publicadas para esta canción.</p>'}
-          </div>
-        </div>
-
-        <aside class="playlist-panel">
-          <div class="playlist-tools">
-            <div class="category-filters">
-              ${["all", ...music.categories]
+          <nav class="streaming-platforms" aria-label="Plataformas para escuchar el álbum">
+            ${featuredAlbum.platforms
       .map(
-        (category) => `
-                    <button
-                      class="filter-button ${state.music.category === category ? "active" : ""}"
-                      type="button"
-                      data-category="${category}"
-                    >
-                      ${category === "all" ? "Todas" : category}
-                    </button>
-                  `
+        (platform) => `
+              <a class="streaming-platform-link" href="${platform.url}" target="_blank" rel="noopener noreferrer" aria-label="Escuchar el álbum en ${platform.name}">
+                <img class="streaming-platform-icon" src="${platform.icon}" alt="" aria-hidden="true" width="24" height="24" />
+                <span class="streaming-platform-name">${platform.name}</span>
+              </a>
+            `
       )
       .join("")}
-            </div>
+          </nav>
+        </div>
 
-            <label class="album-filter-wrap">
-              <span class="album-label">Álbum</span>
-              <select id="album-filter" class="sort-select" aria-label="Filtrar por álbum">
-                <option value="all" ${state.music.album === "all" ? "selected" : ""}>Todos los álbumes</option>
-                ${[...new Set(songs.map((song) => song.album))]
-      .map(
-        (album) => `
-                      <option value="${album}" ${state.music.album === album ? "selected" : ""}>${album}</option>
-                    `
-      )
-      .join("")}
-              </select>
-            </label>
-          </div>
-
-          <div class="song-list album-accordion">
-            ${albumGroups.length
-      ? albumGroups
-        .map(
-          ([album, albumSongs]) => `
-                      <div class="album-group">
-                        <details class="album-accordion-item" data-album="${album}" ${getAccordionOpenState(album) ? "open" : ""}>
-                          <summary>
-                            <span>${album}</span>
-                            <span>${albumSongs.length}</span>
-                          </summary>
-                          <div class="album-songs">
-                            ${albumSongs
-              .map(
-                (song, index) => `
-                                  <div
-                                    class="song-item ${song.id === currentSong.id ? "active" : ""}"
-                                    data-index="${songs.findIndex((item) => item.id === song.id)}"
-                                    data-song-id="${song.id}"
-                                  >
-                                    <div class="song-thumb" style="background-image: url('${song.image || 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=300&q=80'}')"></div>
-                                    <div class="song-meta">
-                                      <strong>${song.title}</strong>
-                                      <span>${song.album}</span>
-                                    </div>
-                                    <span class="song-duration">${song.duration}</span>
-                                    <span class="song-index">#${index + 1}</span>
-                                  </div>
-                                `
-              )
-              .join("")}
-                          </div>
-                        </details>
-                      </div>
-                    `
-        )
-        .join("")
-      : '<div class="empty-state">No hay canciones en esta categoría.</div>'}
-          </div>
-        </aside>
+        <aside class="playlist-panel">${renderMusicPlaylist(music, songs)}</aside>
       </div>
+
+      <section class="singles-section" aria-labelledby="music-singles-heading">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Sencillos</p>
+            <h3 id="music-singles-heading">También en YouTube Music</h3>
+          </div>
+          <p>Escucha nuestros lanzamientos más recientes.</p>
+        </div>
+        <div class="singles-grid">
+          ${singles
+      .map(
+        (song) => `
+            <article class="single-stream-card">
+              <h4>${song.title}</h4>
+              <iframe
+                src="${song.youtubeEmbed}"
+                title="${song.title} de INDESENTES en YouTube"
+                loading="lazy"
+                width="640"
+                height="360"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </article>
+          `
+      )
+      .join("")}
+        </div>
+      </section>
     </section>
   `;
 
   bindMusicEvents();
-  updateLyricsDisplay(true);
+  restoreMusicViewState();
+}
 
-  if (state.music.loadedTrackId !== currentSong.id) {
-    setAudioTrack(currentSong);
-  }
+function renderMusicPlaylist(music, songs) {
+  const albumGroups = groupSongsByAlbum(songs);
 
-  updateProgressDisplay();
+  return `
+    <div class="playlist-tools">
+      <div class="category-filters">
+        ${["all", ...music.categories]
+      .map(
+        (category) => `
+            <button
+              class="filter-button ${state.music.category === category ? "active" : ""}"
+              type="button"
+              data-category="${category}"
+            >
+              ${category === "all" ? "Todas" : category}
+            </button>
+          `
+      )
+      .join("")}
+      </div>
+
+      <label class="album-filter-wrap">
+        <span class="album-label">Álbum</span>
+        <select id="album-filter" class="sort-select" aria-label="Filtrar por álbum">
+          <option value="all" ${state.music.album === "all" ? "selected" : ""}>Todos los álbumes</option>
+          ${[...new Set(songs.map((song) => song.album))]
+      .map(
+        (album) => `
+              <option value="${album}" ${state.music.album === album ? "selected" : ""}>${album}</option>
+            `
+      )
+      .join("")}
+        </select>
+      </label>
+    </div>
+
+    <div class="song-list album-accordion">
+      ${albumGroups.length
+      ? albumGroups
+        .map(
+          ([album, albumSongs]) => `
+            <div class="album-group">
+              <details class="album-accordion-item" data-album="${album}" ${getAccordionOpenState(album) ? "open" : ""}>
+                <summary>
+                  <span>${album}</span>
+                  <span>${albumSongs.length}</span>
+                </summary>
+                <div class="album-songs">
+                  ${albumSongs
+              .map((song, index) => {
+                const lyrics = getLyricsForTrack(song.id);
+                return `
+                    <div class="song-item">
+                      <a
+                        class="song-link"
+                        href="${song.smartLink || song.youtubeMusicLink}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Escuchar ${song.title} en ${song.smartLink ? "plataformas de streaming" : "YouTube Music"}"
+                      >
+                        <div class="song-thumb" style="background-image: url('${song.image || 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=300&q=80'}')"></div>
+                        <div class="song-meta">
+                          <strong>${song.title}</strong>
+                          <span>${song.album}</span>
+                          <span class="song-platform">${song.smartLink ? "Todas las plataformas" : "YouTube Music"}</span>
+                        </div>
+                        <span class="song-duration">${song.duration}</span>
+                        <span class="song-index">#${index + 1}</span>
+                      </a>
+                      ${lyrics.length
+                    ? `
+                        <details class="track-lyrics">
+                          <summary>Ver letra</summary>
+                          <div class="full-lyrics-list">${renderFullLyrics(lyrics)}</div>
+                        </details>
+                      `
+                    : ""}
+                    </div>
+                  `;
+              })
+              .join("")}
+                </div>
+              </details>
+            </div>
+          `
+        )
+        .join("")
+      : '<div class="empty-state">No hay canciones en esta categoría.</div>'}
+    </div>
+  `;
+}
+
+function refreshMusicPlaylist() {
+  const playlist = document.querySelector(".playlist-panel");
+  if (!playlist) return;
+
+  playlist.innerHTML = renderMusicPlaylist(state.data.music, getVisibleSongs());
+  bindMusicEvents();
   restoreMusicViewState();
 }
 
@@ -582,44 +548,22 @@ function bindMusicEvents() {
 
   document.querySelectorAll(".filter-button[data-category]").forEach((button) => {
     button.addEventListener("click", () => {
+      preserveMusicViewState();
       state.music.category = button.dataset.category;
       state.music.currentIndex = 0;
-      const nextTrack = getCurrentTrack();
-      if (nextTrack) state.music.currentTrackId = nextTrack.id;
-      renderMusic();
+      refreshMusicPlaylist();
     });
   });
 
   const albumSelect = document.getElementById("album-filter");
   if (albumSelect) {
     albumSelect.addEventListener("change", (event) => {
+      preserveMusicViewState();
       state.music.album = event.target.value;
       state.music.currentIndex = 0;
-      const nextTrack = getCurrentTrack();
-      if (nextTrack) state.music.currentTrackId = nextTrack.id;
-      renderMusic();
+      refreshMusicPlaylist();
     });
   }
-
-  document.querySelectorAll(".song-item").forEach((item) => {
-    item.addEventListener("click", () => {
-      const list = getVisibleSongs();
-      const songId = item.dataset.songId;
-      const song = list.find((track) => track.id === songId);
-      if (!song) return;
-
-      state.music.currentIndex = list.findIndex((track) => track.id === songId);
-      state.music.currentTrackId = song.id;
-      setAudioTrack(song);
-      renderMusic();
-      if (state.music.isPlaying || !state.audio.paused) {
-        playAudio();
-      } else {
-        state.music.isPlaying = true;
-        playAudio();
-      }
-    });
-  });
 
   document.querySelectorAll("[data-action]").forEach((button) => {
     button.addEventListener("click", () => {
